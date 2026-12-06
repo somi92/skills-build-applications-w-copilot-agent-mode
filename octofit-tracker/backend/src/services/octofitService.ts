@@ -79,6 +79,12 @@ export async function createTeam(input: unknown) {
     throw Object.assign(new Error('Invalid team input'), { status: 400 });
   }
 
+  const uniqueMemberIds = [...new Set(memberIds.map((id) => id.toLowerCase()))];
+  const existingMemberCount = await User.countDocuments({ _id: { $in: uniqueMemberIds } });
+  if (existingMemberCount !== uniqueMemberIds.length) {
+    throw Object.assign(new Error('Team member was not found'), { status: 404 });
+  }
+
   const team = await Team.create({ name, mascot, members: memberIds });
   return team.toObject();
 }
