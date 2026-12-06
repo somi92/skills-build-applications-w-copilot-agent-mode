@@ -59,7 +59,16 @@ export async function createActivity(input: unknown) {
 }
 
 export async function listTeams() {
-  return Team.find().populate('members', 'name').lean();
+  const teams = await Team.find().lean();
+  const members = await User.find({ _id: { $in: teams.flatMap((team) => team.members) } })
+    .select('name')
+    .lean();
+  const namesById = new Map(members.map((member) => [member._id.toString(), member.name]));
+
+  return teams.map((team) => ({
+    ...team,
+    memberNames: team.members.map((id) => namesById.get(id.toString()) ?? id.toString()),
+  }));
 }
 
 export async function createTeam(input: unknown) {
