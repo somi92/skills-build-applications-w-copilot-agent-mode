@@ -3,7 +3,7 @@ import { getJson } from '../api/client.js';
 import { CapabilityCard } from './CapabilityCard.js';
 
 type TeamsResponse = {
-  teams: { name: string; members?: string[] }[];
+  teams: { name: string; members?: { _id: string; name: string }[] }[];
 };
 
 type LoadState =
@@ -42,7 +42,7 @@ export default function Teams() {
           {state.data.teams.map((team) => (
             <li key={team.name}>
               <strong>{team.name}</strong>
-              <span> Members: {team.members?.length ? team.members.join(', ') : 'None'}</span>
+              <span> Members: {team.members?.length ? team.members.map(({ name }) => name).join(', ') : 'None'}</span>
             </li>
           ))}
         </ul>
