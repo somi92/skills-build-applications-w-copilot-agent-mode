@@ -1,20 +1,45 @@
+import { useEffect, useState } from 'react';
+import { getJson } from '../api/client.js';
 import { CapabilityCard } from './CapabilityCard.js';
 
 type TeamsResponse = {
   teams: { name: string; members?: string[] }[];
 };
 
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'loaded'; data: TeamsResponse };
+
 export default function Teams() {
+  const [state, setState] = useState<LoadState>({ status: 'loading' });
+
+  useEffect(() => {
+    let active = true;
+    void getJson<TeamsResponse>('/api/teams')
+      .then((data) => {
+        if (active) setState({ status: 'loaded', data });
+      })
+      .catch(() => {
+        if (active) setState({ status: 'error' });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
-    <CapabilityCard<TeamsResponse>
+    <CapabilityCard
       title="Teams"
       description="Manage teams and members."
-      endpoint="/api/teams"
+      status={state.status}
       emptyMessage="No teams yet."
-      isEmpty={({ teams }) => teams.length === 0}
-      renderData={({ teams }) => (
+      hasData={state.status === 'loaded' && state.data.teams.length > 0}
+    >
+      {state.status === 'loaded' && (
         <ul className="list-unstyled">
-          {teams.map((team) => (
+          {state.data.teams.map((team) => (
             <li key={team.name}>
               <strong>{team.name}</strong>
               <span> Members: {team.members?.length ? team.members.join(', ') : 'None'}</span>
@@ -22,6 +47,6 @@ export default function Teams() {
           ))}
         </ul>
       )}
-    />
+    </CapabilityCard>
   );
 }
