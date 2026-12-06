@@ -1,5 +1,6 @@
 import { Schema, model } from 'mongoose';
 
+// Activity model schema for tracking user activities within teams
 const activitySchema = new Schema({
   user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   team: { type: Schema.Types.ObjectId, ref: 'Team', required: true },
